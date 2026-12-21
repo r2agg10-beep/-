@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>نظام الـ 5 دقائق — إنجازات مدحت</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #1a2540;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --accent: #f59e0b;
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+      --danger: #ef4444;
+      --border: #23304d;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: 'Cairo', system-ui, sans-serif;
+      background: var(--bg); color: var(--text); padding-bottom: 40px;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 12px 14px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 10px 14px;
+    }
+    .head-top { max-width: 720px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand { font-weight: 900; font-size: 1.05rem; display: flex; align-items: center; gap: 6px; }
+    .stats-pills { display: flex; gap: 6px; font-size: 0.82rem; font-weight: 800; }
+    .pill {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .pill.tokens { color: var(--accent); border-color: rgba(245, 158, 11, 0.4); }
+    .pill.xp { color: var(--blue); border-color: rgba(56, 189, 248, 0.4); }
+    .pill.combo { color: #fb7185; border-color: rgba(251, 113, 133, 0.4); }
+
+    .overall-bar-wrap { max-width: 720px; margin: 8px auto 0; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .progress-bar { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.35s ease; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    }
+    .card-title { font-weight: 800; font-size: 1rem; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+
+    /* Inputs & Buttons */
+    input {
+      font-family: inherit; width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 0.9rem;
+    }
+    button {
+      font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
+      font-weight: 800; transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.96); }
+    .btn { background: var(--primary); color: #052e20; padding: 9px 14px; font-size: 0.9rem; }
+    .btn-accent { background: var(--accent); color: #1c1302; padding: 9px 14px; font-size: 0.9rem; }
+    .btn-blue { background: var(--blue); color: #082f49; padding: 9px 14px; font-size: 0.9rem; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; font-size: 0.84rem; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); padding: 6px 10px; font-size: 0.8rem; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Project Tabs */
+    .project-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .proj-chip {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 999px; font-size: 0.84rem; white-space: nowrap; cursor: pointer;
+    }
+    .proj-chip.active { background: rgba(16, 185, 129, 0.2); border-color: var(--primary); color: #6ee7b7; }
+
+    /* Timer Box */
+    .timer-display {
+      font-size: 2.6rem; font-weight: 900; text-align: center;
+      color: var(--accent); font-variant-numeric: tabular-nums; margin: 4px 0 8px;
+    }
+
+    /* 5-Min Squares Grid */
+    .squares-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 7px;
+    }
+    .sq {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 4px; text-align: center; cursor: pointer;
+      transition: transform 0.12s, background 0.2s, border-color 0.2s; user-select: none;
+    }
+    .sq:hover { border-color: var(--blue); }
+    .sq:active { transform: scale(0.92); }
+    .sq.done {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399; color: #052e20; font-weight: 900;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+    .sq.rem { border-style: dashed; border-color: var(--accent); }
+    .sq.rem.done { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1302; }
+    .sq-num { font-size: 0.72rem; opacity: 0.85; }
+    .sq-min { font-size: 0.82rem; font-weight: 800; }
+
+    /* Stat Box */
+    .stat-box { background: rgba(255,255,255,0.025); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 1.25rem; font-weight: 900; color: var(--primary); }
+    .stat-lbl { font-size: 0.74rem; color: var(--muted); }
+
+    /* Rewards Shop */
+    .reward-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px;
+    }
+
+    /* Dhikr Celebration Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(150%);
+      z-index: 100; width: min(92%, 440px);
+      background: linear-gradient(135deg, #064e3b, #0f172a);
+      border: 2px solid var(--accent); border-radius: 18px; padding: 16px;
+      text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast-title { color: var(--accent); font-weight: 900; font-size: 0.95rem; margin-bottom: 6px; }
+    .toast-dhikr { font-size: 1.05rem; font-weight: 800; line-height: 1.6; color: #fff; }
+
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+  </style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<header>
+  <div class="head-top">
+    <div class="brand">⚡ نظام الـ 5 دقائق <span id="levelBadge" class="muted" style="font-size:0.78rem;"></span></div>
+    <div class="stats-pills">
+      <div class="pill tokens" title="عملات المكافآت">🪙 <span id="tokensVal">0</span></div>
+      <div class="pill xp" title="نقاط الخبرة">XP <span id="xpVal">0</span></div>
+      <div class="pill combo" title="تتابع الإنجاز">🔥 <span id="comboVal">0</span></div>
+    </div>
+  </div>
+  <div class="overall-bar-wrap">
+    <div class="bar-meta">
+      <span id="activeProjTitle">اختر أو أنشئ محاضرة</span>
+      <span id="activeProjPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="activeProjBar"></div></div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Create Dynamic Lecture / Target -->
+  <div class="card">
+    <div class="card-title">
+      <span>➕ أنشئ هدف / محاضرة جديدة</span>
+      <span class="muted">يقسّمها تلقائياً لمربعات 5 دقائق</span>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <input id="newTitle" placeholder="اسم المحاضرة أو المادة (مثلاً: مراجعة)" />
+      <div style="display:flex; gap:6px;">
+        <input id="newHours" type="number" min="0" value="8" placeholder="ساعات" />
+        <input id="newMins" type="number" min="0" max="59" value="0" placeholder="دقائق" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="createProject()">إنشاء وتقسيم تلقائي</button>
+      <span class="muted">مثال: 8 ساعات = 96 مربع (5 د) • لو فيه دقايق باقية بتنضاف كمربع تارجت لوحدها!</span>
+    </div>
+  </div>
+
+  <!-- Projects Switcher -->
+  <div class="card">
+    <div class="card-title">
+      <span>📚 محاضراتك وأهدافك</span>
+      <button class="btn-danger" onclick="deleteActiveProject()">🗑 حذف الحالية</button>
+    </div>
+    <div class="project-list" id="projectTabs"></div>
+  </div>
+
+  <!-- Smart Timer -->
+  <div class="card">
+    <div class="card-title">
+      <span>⏱️ المؤقت الذكي</span>
+      <span class="muted" id="timerModeLabel">وضع: 5 دقائق</span>
+    </div>
+    <div class="timer-display" id="timerDisplay">05:00</div>
+    <div class="btn-row" style="justify-content:center; margin-bottom:10px;">
+      <button class="btn-outline" onclick="setTimerPreset(5)">5 د</button>
+      <button class="btn-outline" onclick="setTimerPreset(30)">30 د (يعلم تلقائي كل 5 د)</button>
+      <button class="btn-outline" onclick="setTimerPreset(60)">60 د (يعلم تلقائي كل 5 د)</button>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn" id="startTimerBtn" onclick="toggleTimer()">▶ ابدأ المؤقت</button>
+      <button class="btn-outline" onclick="resetTimer()">إعادة ضبط</button>
+      <button class="btn-accent" onclick="markNextSquare()">✅ إنجاز المربع التالي يدوياً</button>
+    </div>
+  </div>
+
+  <!-- Active Project Stats -->
+  <div class="card">
+    <div class="card-title"><span>📊 إحصائيات التارجت الحالي</span></div>
+    <div class="grid-4">
+      <div class="stat-box"><div class="stat-val" id="stDone">0/0</div><div class="stat-lbl">مربعات منجزة</div></div>
+      <div class="stat-box"><div class="stat-val" id="stTimeDone" style="color:var(--blue);">0 د</div><div class="stat-lbl">وقت منجز</div></div>
+      <div class="stat-box"><div class="stat-val" id="stTimeLeft" style="color:var(--accent);">0 د</div><div class="stat-lbl">وقت متبقي</div></div>
+      <div class="stat-box"><div class="stat-val" id="stTokensEarned" style="color:var(--purple);">0</div><div class="stat-lbl">توكن من المحاضرة</div></div>
+    </div>
+  </div>
+
+  <!-- Squares Grid -->
+  <div class="card">
+    <div class="card-title">
+      <span>🟩 مربعات الـ 5 دقائق</span>
+      <span class="muted">اضغط على أي مربع للتحديد أو الإلغاء</span>
+    </div>
+    <div class="squares-grid" id="squaresGrid"></div>
+  </div>
+
+  <!-- Badges -->
+  <div class="card">
+    <div class="card-title"><span>🏆 أوسمة الإنجاز</span></div>
+    <div class="btn-row" id="badgesRow"></div>
+  </div>
+
+  <!-- Rewards Shop (Tokens) -->
+  <div class="card">
+    <div class="card-title">
+      <span>🎁 متجر المكافآت (اصرف التوكنز بتاعتك)</span>
+      <span class="muted">رصيدك: <b id="shopTokens">0</b> 🪙</span>
+    </div>
+    <div id="rewardsList"></div>
+  </div>
+
+</div>
+
+<!-- Celebration Dhikr Toast -->
+<div class="toast" id="dhikrToast">
+  <div class="toast-title" id="toastTitle">🎉 أحسنت! +10 توكن</div>
+  <div class="toast-dhikr" id="toastDhikr">اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ</div>
+</div>
+
+<script>
+const DHIKR_REWARDS = [
+  'اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ',
+  'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',
+  'الحمد لله حمداً كثيراً طيباً مباركاً فيه — اللهم بارك في وقتي وعلمي',
+  'سبحان الله وبحمده، سبحان الله العظيم',
+  'اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً',
+  'صلِّ على الحبيب محمد ﷺ، خطوة جديدة نحو هدفك!'
+];
+
+const REWARDS_SHOP = [
+  { id: 'r1', name: '☕ كوب نسكافيه / مشروب تحبه', cost: 30 },
+  { id: 'r2', name: '🧘 استراحة 10 دقائق بعيد عن الشاشة', cost: 40 },
+  { id: 'r3', name: '🎮 ماتش PES واحد', cost: 100 },
+  { id: 'r4', name: '🎬 حلقة أنمي أو فيلم قصير', cost: 150 }
+];
+
+let state = JSON.parse(localStorage.getItem('medhat_5min_v1') || 'null') || {
+  tokens: 0,
+  xp: 0,
+  combo: 0,
+  totalDoneEver: 0,
+  activeId: 'p1',
+  projects: [
+    { id: 'p1', title: 'محاضرة تجريبية (ساعة)', totalMinutes: 60, blocks: buildBlocks(60), done: [] }
+  ]
+};
+
+function buildBlocks(totalMinutes) {
+  const blocks = [];
+  const full = Math.floor(totalMinutes / 5);
+  const rem = totalMinutes % 5;
+  for (let i = 0; i < full; i++) blocks.push(5);
+  if (rem > 0) blocks.push(rem);
+  return blocks;
+}
+
+function saveState() {
+  localStorage.setItem('medhat_5min_v1', JSON.stringify(state));
+}
+
+function getActiveProject() {
+  return state.projects.find(p => p.id === state.activeId) || state.projects[0];
+}
+
+function createProject() {
+  const title = document.getElementById('newTitle').value.trim() || 'محاضرة جديدة';
+  const hrs = Math.max(0, parseInt(document.getElementById('newHours').value, 10) || 0);
+  const mins = Math.max(0, parseInt(document.getElementById('newMins').value, 10) || 0);
+  const total = hrs * 60 + mins;
+  if (total <= 0) return alert('اكتب عدد ساعات أو دقائق أكبر من صفر.');
+  const proj = {
+    id: 'p_' + Date.now(),
+    title,
+    totalMinutes: total,
+    blocks: buildBlocks(total),
+    done: []
+  };
+  state.projects.push(proj);
+  state.activeId = proj.id;
+  document.getElementById('newTitle').value = '';
+  saveState();
+  render();
+  showToast(`تم إنشاء "${title}" (${proj.blocks.length} مربع) 🎯`, 'توكل على الله وابدأ أول 5 دقائق!');
+}
+
+function deleteActiveProject() {
+  if (state.projects.length <= 1) return alert('لازم يفضل فيه محاضرة واحدة على الأقل.');
+  if (!confirm('متأكد إنك عايز تحذف المحاضرة الحالية؟')) return;
+  state.projects = state.projects.filter(p => p.id !== state.activeId);
+  state.activeId = state.projects[0].id;
+  saveState();
+  render();
+}
+
+function toggleSquare(idx) {
+  const proj = getActiveProject();
+  if (!proj) return;
+  const pos = proj.done.indexOf(idx);
+  if (pos === -1) {
+    proj.done.push(idx);
+    awardProgress(proj, proj.blocks[idx]);
+  } else {
+    proj.done.splice(pos, 1);
+    state.tokens = Math.max(0, state.tokens - 10);
+    state.xp = Math.max(0, state.xp - 15);
+    state.combo = 0;
+  }
+  saveState();
+  render();
+}
+
+function markNextSquare() {
+  const proj = getActiveProject();
+  if (!proj) return;
+  for (let i = 0; i < proj.blocks.length; i++) {
+    if (!proj.done.includes(i)) {
+      proj.done.push(i);
+      awardProgress(proj, proj.blocks[i]);
+      saveState();
+      render();
+      return;
+    }
+  }
+  showToast('🎉 مبروك! خلّصت المحاضرة كلها!', 'الحمد لله الذي بنعمته تتم الصالحات');
+}
+
+function awardProgress(proj, mins) {
+  state.combo += 1;
+  state.totalDoneEver += 1;
+  let gainedTokens = 10;
+  let extraMsg = '';
+  if (proj.done.length % 12 === 0) {
+    gainedTokens += 50;
+    extraMsg = ' (بونص ساعة كاملة +50 🪙!)';
+  }
+  state.tokens += gainedTokens;
+  state.xp += 15;
+  const dhikr = DHIKR_REWARDS[Math.floor(Math.random() * DHIKR_REWARDS.length)];
+  showToast(`🎉 أحسنت! +${gainedTokens} توكن${extraMsg}`, dhikr);
+  fireConfetti();
+  playBeep();
+  if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
+}
+
+function buyReward(id) {
+  const r = REWARDS_SHOP.find(x => x.id === id);
+  if (!r) return;
+  if (state.tokens < r.cost) return alert(`رصيدك لا يكفي! محتاج ${r.cost} توكن.`);
+  state.tokens -= r.cost;
+  saveState();
+  render();
+  showToast(`🎁 مبروك عليك المكافأة!`, `استمتع بـ: ${r.name}`);
+}
+
+// Timer Logic (auto marks every 5 min on 30/60 presets)
+let presetMins = 5;
+let secondsLeft = 300;
+let elapsedInSession = 0;
+let timerId = null;
+
+function setTimerPreset(mins) {
+  stopTimer();
+  presetMins = mins;
+  secondsLeft = mins * 60;
+  elapsedInSession = 0;
+  document.getElementById('timerModeLabel').textContent =
+    mins === 5 ? 'وضع: 5 دقائق' : `وضع: ${mins} دقيقة (يعلّم تلقائياً كل 5 د)`;
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const s = String(secondsLeft % 60).padStart(2, '0');
+  document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+}
+
+function toggleTimer() {
+  if (timerId) {
+    stopTimer();
+  } else {
+    document.getElementById('startTimerBtn').textContent = '⏸ إيقاف مؤقت';
+    timerId = setInterval(() => {
+      secondsLeft--;
+      elapsedInSession++;
+      updateTimerDisplay();
+      // Every 5 minutes (300s) auto-check one square
+      if (elapsedInSession > 0 && elapsedInSession % 300 === 0 && secondsLeft > 0) {
+        markNextSquare();
+      }
+      if (secondsLeft <= 0) {
+        stopTimer();
+        markNextSquare();
+        secondsLeft = presetMins * 60;
+        elapsedInSession = 0;
+        updateTimerDisplay();
+      }
+    }, 1000);
+  }
+}
+
+function stopTimer() {
+  if (timerId) clearInterval(timerId);
+  timerId = null;
+  document.getElementById('startTimerBtn').textContent = '▶ ابدأ المؤقت';
+}
+
+function resetTimer() {
+  stopTimer();
+  secondsLeft = presetMins * 60;
+  elapsedInSession = 0;
+  updateTimerDisplay();
+}
+
+// Celebration Toast & Sound & Confetti
+let toastTimeout = null;
+function showToast(title, dhikr) {
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastDhikr').textContent = dhikr;
+  const t = document.getElementById('dhikrToast');
+  t.classList.add('show');
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 4500);
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = 587;
+    gain.gain.value = 0.08;
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); setTimeout(() => osc.stop(), 180);
+  } catch {}
+}
+
+function fireConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const parts = Array.from({ length: 36 }, () => ({
+    x: canvas.width / 2, y: canvas.height / 2,
+    vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.8) * 12,
+    c: ['#10b981', '#f59e0b', '#38bdf8', '#a78bfa', '#fb7185'][Math.floor(Math.random() * 5)],
+    life: 45
+  }));
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    parts.forEach(p => {
+      if (p.life > 0) {
+        alive = true;
+        p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life--;
+        ctx.fillStyle = p.c;
+        ctx.fillRect(p.x, p.y, 7, 7);
+      }
+    });
+    if (alive) requestAnimationFrame(step);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  step();
+}
+
+// Render UI
+function render() {
+  const proj = getActiveProject();
+  const level = Math.floor(state.xp / 150) + 1;
+  document.getElementById('tokensVal').textContent = state.tokens;
+  document.getElementById('shopTokens').textContent = state.tokens;
+  document.getElementById('xpVal').textContent = state.xp;
+  document.getElementById('comboVal').textContent = state.combo;
+  document.getElementById('levelBadge').textContent = `(مستوى ${level})`;
+
+  // Project chips
+  document.getElementById('projectTabs').innerHTML = state.projects.map(p =>
+    `<div class="proj-chip ${p.id === proj.id ? 'active' : ''}" onclick="state.activeId='${p.id}'; saveState(); render();">
+      ${p.title} (${p.done.length}/${p.blocks.length})
+    </div>`
+  ).join('');
+
+  // Progress & Stats
+  const doneMins = proj.done.reduce((s, i) => s + (proj.blocks[i] || 0), 0);
+  const leftMins = Math.max(0, proj.totalMinutes - doneMins);
+  const pct = proj.totalMinutes ? Math.round((doneMins / proj.totalMinutes) * 100) : 0;
+  document.getElementById('activeProjTitle').textContent = proj.title;
+  document.getElementById('activeProjPct').textContent = `${pct}% (${doneMins}/${proj.totalMinutes} د)`;
+  document.getElementById('activeProjBar').style.width = pct + '%';
+
+  document.getElementById('stDone').textContent = `${proj.done.length}/${proj.blocks.length}`;
+  document.getElementById('stTimeDone').textContent = `${doneMins} د`;
+  document.getElementById('stTimeLeft').textContent = `${leftMins} د`;
+  document.getElementById('stTokensEarned').textContent = proj.done.length * 10;
+
+  // Squares
+  document.getElementById('squaresGrid').innerHTML = proj.blocks.map((m, idx) => {
+    const isDone = proj.done.includes(idx);
+    const isRem = m < 5;
+    return `<div class="sq ${isDone ? 'done' : ''} ${isRem ? 'rem' : ''}" onclick="toggleSquare(${idx})">
+      <div class="sq-num">#${idx + 1}</div>
+      <div class="sq-min">${m} د</div>
+    </div>`;
+  }).join('');
+
+  // Badges
+  const badges = [
+    { name: '🚀 أول خطوة (1)', ok: state.totalDoneEver >= 1 },
+    { name: '⏱ ساعة تركيز (12)', ok: state.totalDoneEver >= 12 },
+    { name: '🔥 وحش المذاكرة (50)', ok: state.totalDoneEver >= 50 },
+    { name: '👑 أسطورة الـ 5 دقائق (100)', ok: state.totalDoneEver >= 100 }
+  ];
+  document.getElementById('badgesRow').innerHTML = badges.map(b =>
+    `<span class="pill" style="opacity:${b.ok ? 1 : 0.35}; border-color:${b.ok ? 'var(--accent)' : 'var(--border)'}">${b.name}</span>`
+  ).join('');
+
+  // Rewards Shop
+  document.getElementById('rewardsList').innerHTML = REWARDS_SHOP.map(r =>
+    `<div class="reward-row">
+      <span>${r.name}</span>
+      <button class="btn-outline" onclick="buyReward('${r.id}')">شراء (${r.cost} 🪙)</button>
+    </div>`
+  ).join('');
+}
+
+updateTimerDisplay();
+render();
+</script>
+</body>
+</html>
